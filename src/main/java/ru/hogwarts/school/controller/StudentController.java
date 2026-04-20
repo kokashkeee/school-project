@@ -6,19 +6,23 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RestController;
 import ru.hogwarts.school.model.faculty.Faculty;
 import ru.hogwarts.school.model.student.Student;
+import ru.hogwarts.school.service.FacultyService;
 import ru.hogwarts.school.service.StudentService;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 
 @RestController
 @RequestMapping("/student")
 public class StudentController {
 
     private final StudentService studentService;
+    private final FacultyService facultyService;
 
-    public StudentController(StudentService studentService) {
+    public StudentController(StudentService studentService, FacultyService facultyService) {
         this.studentService = studentService;
+        this.facultyService = facultyService;
     }
 
     @GetMapping("/find/{id}")
@@ -58,11 +62,27 @@ public class StudentController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/age/{id}")
-    public ResponseEntity<Collection<Student>> findStudents(@RequestParam(required = false) int age) {
+    @GetMapping("/age/{age}")
+    public ResponseEntity<Collection<Student>> findStudentsByAge(@RequestParam(required = false) int age,
+                                                                 @RequestParam(required = false) int ageMin,
+                                                                 @RequestParam(required = false) int ageMax) {
         if (age > 0) {
             return ResponseEntity.ok(studentService.findByAge(age));
         }
+        if(ageMin < ageMax && ageMax!=0 && ageMin!=0){
+            return ResponseEntity.ok(studentService.findByAgeBetween(ageMin, ageMax));
+        }
         return ResponseEntity.ok(Collections.emptyList());
+    }
+
+    @GetMapping("/faculty/{facultyId}")
+    public List<Student> getStudentsByFaculty(@PathVariable Long facultyId) {
+        return studentService.getStudentsByFaculty(facultyId);
+    }
+
+    @PutMapping("/{studentId}/faculty/{facultyId}")
+    public Student assignFacultyToStudent(@PathVariable Long studentId,
+                                          @PathVariable Long facultyId) {
+        return studentService.assignFaculty(studentId, facultyId);
     }
 }
