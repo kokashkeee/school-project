@@ -1,6 +1,8 @@
 package ru.hogwarts.school.model.student;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import ru.hogwarts.school.model.faculty.Faculty;
 
 import java.util.Objects;
 
@@ -11,6 +13,22 @@ public class Student {
     private long id;
     private String name;
     private int age;
+
+    @ManyToOne
+    @JoinColumn(name = "faculty_id")
+    @JsonIgnoreProperties("students")
+    private Faculty faculty;
+
+    public Faculty getFaculty() {
+        return faculty;
+    }
+
+    public void setFaculty(Faculty faculty) {
+        this.faculty = faculty;
+    }
+
+    public Student() {
+    }
 
     public Student(long id, String name, int age) {
         this.id = id;

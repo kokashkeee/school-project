@@ -1,9 +1,12 @@
 package ru.hogwarts.school.model.faculty;
 
 import jakarta.persistence.*;
+import ru.hogwarts.school.model.student.Student;
 ;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 public class Faculty {
@@ -13,8 +16,21 @@ public class Faculty {
     private String name;
     private String color;
 
-    public Faculty(long id, String name, String color) {
-        this.id = id;
+    @OneToMany(mappedBy = "faculty")
+    private Set<Student> students;
+
+    public Set<Student> getStudents() {
+        return students;
+    }
+
+    public void setStudents(Set<Student> students) {
+        this.students = students;
+    }
+
+    public Faculty() {
+    }
+
+    public Faculty(String name, String color) {
         this.name = name;
         this.color = color;
     }

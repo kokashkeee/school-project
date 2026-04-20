@@ -14,6 +14,10 @@ import java.util.Collections;
 public class FacultyController {
     private FacultyService facultyService;
 
+    public FacultyController(FacultyService facultyService) {
+        this.facultyService = facultyService;
+    }
+
     @GetMapping("/find/{id}")
     public ResponseEntity<Faculty> getFacultyInf(@PathVariable long id){
         Faculty faculty = facultyService.getFacultyInfo(id);
@@ -50,10 +54,14 @@ public class FacultyController {
         facultyService.deleteFaculty(id);
         return ResponseEntity.ok().build();
     }
-    @GetMapping("/color/{id}")
-    public ResponseEntity<Collection<Faculty>> findFaculties(@RequestParam(required = false) String color) {
+    @GetMapping("/color/{color}")
+    public ResponseEntity<Collection<Faculty>> findFaculties(@RequestParam(required = false) String color,
+                                                             @RequestParam(required = false) String name) {
+        if (name != null && !name.isBlank()) {
+            return ResponseEntity.ok(facultyService.findByColorOrName(color, name));
+        }
         if (color != null && !color.isBlank()) {
-            return ResponseEntity.ok(facultyService.findByColor(color));
+            return ResponseEntity.ok(facultyService.findByColorOrName(color, name));
         }
         return ResponseEntity.ok(Collections.emptyList());
     }
